@@ -1,4 +1,4 @@
-Internal notes about the refactor:
+Internal notes about the refactor, DO NOT INCLUDE in staged version
 
 On the documentation:
 - The change notes. commit messages are are the version that tracks Jon's wiki, https://github.com/kevinsea/Insight-Wiki-Stage
