@@ -1,6 +1,7 @@
 Internal notes about the refactor:
 
 On the documentation:
+- The change notes. commit messages are are the version that tracks Jon's wiki, https://github.com/kevinsea/Insight-Wiki-Stage
 - Is there inconsistent use of database, Database, connection and conn in the examples?  I think sometimes 'Database is used when based on the syntax its a connection.  Clean these up to make examples from different pages to play well together.  (I remember stumbling over this in the early days).
 - Remove the bottom of the page Prev/Next Nav?  E.g.
 
