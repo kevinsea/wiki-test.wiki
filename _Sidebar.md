@@ -9,7 +9,6 @@
     * [[A Quick Tour]]
     * [[Installing Insight]]
     * [[Hello World]]
-    * [[Persist World]]
 * Connections
     * [[Getting A Connection]]
     * [[Auto-Open]]
