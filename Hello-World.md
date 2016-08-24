@@ -1,6 +1,30 @@
-**Based on feedback from @JakeTaylorPro, I'm going to redo this paste-and-run example to use a more user relevant example.  I'm thinking there is an existing Beer example I can steal from that might tie everything together a bit better.**
+Let's create a very simple example that puts all of the code together and works right out of the box. 
 
-Let's create a very simple example that puts all of the code together and works right out of the box.  We'll use a stored procedure that's in every MSSQL database since SQL 2008, [sp_stored_procedures](https://msdn.microsoft.com/en-us/library/ms190504.aspx).
+First, let's create a table and some stored procedures and some test data:
+
+    ```SQL
+    CREATE TABLE Beer (
+          [ID] int IDENTITY(1,1) PRIMARY KEY
+        , [Type] varchar(128)
+        , [Description] varchar(128)) 
+    GO
+
+    CREATE PROC InsertBeer @type varchar(128), @description varchar(128) 
+    AS
+        INSERT INTO Beer ([Type], [Description]) OUTPUT inserted.ID
+            VALUES (@type, @description)
+    GO
+            
+    CREATE PROC GetBeerByType @type varchar(128) 
+    AS 
+        SELECT * FROM Beer WHERE Type = @type 
+    GO
+
+    -- Add some data
+    EXEC InsertBeer 'IPA', 'Harpoon IPA';
+    EXEC InsertBeer 'IPA', 'Heady Topper';
+    EXEC InsertBeer 'Swill', 'Pabst Blue Ribbon';
+    ```
 
 1. Create a Console Application project called 'Insight_HelloWorld' 
 
@@ -9,65 +33,78 @@ Let's create a very simple example that puts all of the code together and works 
 1. Paste this code into program.cs:
 
     ``` C#
-    using System.Collections.Generic;
-    using System.Data.SqlClient;
-    using Insight.Database;
+	using System;
+	using System.Collections.Generic;
+	using System.Data.SqlClient;
+	using Insight.Database;
 
-    namespace Insight_HelloWorld
-    {
-        class Program
-        {
-            static void Main(string[] args)
-            {
-                var repo = new DatabaseInfoRepo();
+	namespace Insight_HelloWorld
+	{
+		class Program
+		{
+			static void Main(string[] args)
+			{
+				var repo = new BeerRepository();
 
-                IList<SpStoredProcResult> procs = repo.GetStoredProcedures("dbo");
+				IList<Beer> ipas = repo.GetBeersByType("IPA");
 
-                // foreach (SpStoredProcResult proc in procs)
-                //    repo.SaveStoredProcedure(proc);
-            }
-        }
+				var newBeer = new Beer() {Type = "Pale Ale", Description= "Test - " + DateTime.Now};
 
-        class DatabaseInfoRepo
-        {
-            string _connectionString = @"YourConnectionString";
+				repo.InsertBeer(newBeer);
 
-            public IList<SpStoredProcResult> GetStoredProcedures(string schema)
-            {
-                var parms = new SpStoredProcParms() { sp_owner = schema };
+				IList<Beer> paleAles = repo.GetBeersByType("Pale Ale");
+			}
+		}
 
-                var conn = new SqlConnection(_connectionString);
+		class BeerRepository
+		{
+			private string _connectionString = Stuff.GetYourConnectionString(); // return @"server=...";
 
-                IList<SpStoredProcResult> result = conn.Query<SpStoredProcResult>("sp_stored_procedures", parms);
+			public IList<SpStoredProcResult> GetBeersByTypeZ(string type)
+			{
+				var connection = new SqlConnection(_connectionString);
 
-                return result;
-            }
+				var parms = new SpStoredProcParms() { sp_owner = type };
 
-            //public void SaveStoredProcedure(SpStoredProcResult storeProcData)
-            //{
-            //    var conn = new SqlConnection(_connectionString);
+				IList<SpStoredProcResult> result = connection.Query<SpStoredProcResult>("GetBeerByType", parms);
 
-            //    conn.Execute("[sp_StoredProcedureInsert]", storeProcData);
-            //}
+				return result;
+			}
 
-        }
+			public IList<Beer> GetBeersByType(string type)
+			{
+				var parms = new GetBeersByTypeParams() { Type = type };
 
-        internal class SpStoredProcParms
-        {
-            internal string sp_name;
-            internal string sp_owner;
-            internal string sp_qualifier;
-        }
+				var connection = new SqlConnection(_connectionString);
 
-        internal class SpStoredProcResult
-        {
-            internal string Procedure_Qualifier;
-            internal string Procedure_Owner;
-            internal string Procedure_Name;
-        }
+				IList<Beer> result = connection.Query<Beer>("GetBeerByType", parms);
 
-    }
-   ```
+				return result;
+			}
+
+			public void InsertBeer(Beer beer)
+			{
+				var connection = new SqlConnection(_connectionString);
+
+				var res = connection.Execute("[InsertBeer]", beer);
+			}
+
+		}
+
+		internal class GetBeersByTypeParams
+		{
+			internal string Type;
+		}
+
+		public class Beer
+		{
+			public int ID { get; set; }
+			public string Type { get; set; }
+			public string Description { get; set; }
+		}
+
+	}
+    ```
 1. Set your connection string in the DatabaseInfoRepo class
 1. That's it!  Set a breakpoint at the end of main and run the code
 
