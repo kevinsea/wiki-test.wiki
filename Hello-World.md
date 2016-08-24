@@ -1,30 +1,32 @@
+Note this example never sets Beer.ID  **Jon what am I doing wrong?**
+
 Let's create a very simple example that puts all of the code together and works right out of the box. 
 
 First, let's create a table and some stored procedures and some test data:
 
-    ```SQL
-    CREATE TABLE Beer (
-          [ID] int IDENTITY(1,1) PRIMARY KEY
-        , [Type] varchar(128)
-        , [Description] varchar(128)) 
-    GO
+```SQL
+CREATE TABLE Beer (
+	  [ID] int IDENTITY(1,1) PRIMARY KEY
+	, [Type] varchar(128)
+	, [Description] varchar(128)) 
+GO
 
-    CREATE PROC InsertBeer @type varchar(128), @description varchar(128) 
-    AS
-        INSERT INTO Beer ([Type], [Description]) OUTPUT inserted.ID
-            VALUES (@type, @description)
-    GO
-            
-    CREATE PROC GetBeerByType @type varchar(128) 
-    AS 
-        SELECT * FROM Beer WHERE Type = @type 
-    GO
+CREATE PROC InsertBeer @type varchar(128), @description varchar(128) 
+AS
+	INSERT INTO Beer ([Type], [Description]) OUTPUT inserted.ID
+		VALUES (@type, @description)
+GO
+        
+CREATE PROC GetBeerByType @type varchar(128) 
+AS 
+	SELECT * FROM Beer WHERE Type = @type 
+GO
 
-    -- Add some data
-    EXEC InsertBeer 'IPA', 'Harpoon IPA';
-    EXEC InsertBeer 'IPA', 'Heady Topper';
-    EXEC InsertBeer 'Swill', 'Pabst Blue Ribbon';
-    ```
+-- Add some data
+EXEC InsertBeer 'IPA', 'Harpoon IPA';
+EXEC InsertBeer 'IPA', 'Heady Topper';
+EXEC InsertBeer 'Swill', 'Pabst Blue Ribbon';
+```
 
 1. Create a Console Application project called 'Insight_HelloWorld' 
 
@@ -32,82 +34,82 @@ First, let's create a table and some stored procedures and some test data:
 
 1. Paste this code into program.cs:
 
-    ``` C#
-	using System;
-	using System.Collections.Generic;
-	using System.Data.SqlClient;
-	using Insight.Database;
+``` C#
+using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using Insight.Database;
 
-	namespace Insight_HelloWorld
+namespace Insight_HelloWorld
+{
+	class Program
 	{
-		class Program
+		static void Main(string[] args)
 		{
-			static void Main(string[] args)
-			{
-				var repo = new BeerRepository();
+			var repo = new BeerRepository();
 
-				IList<Beer> ipas = repo.GetBeersByType("IPA");
+			IList<Beer> ipas = repo.GetBeersByType("IPA");
 
-				var newBeer = new Beer() {Type = "Pale Ale", Description= "Test - " + DateTime.Now};
+			var newBeer = new Beer() { Type = "Pale Ale", Description = "Test - " + DateTime.Now };
 
-				repo.InsertBeer(newBeer);
+			repo.InsertBeer(newBeer);
 
-				IList<Beer> paleAles = repo.GetBeersByType("Pale Ale");
-			}
+			IList<Beer> paleAles = repo.GetBeersByType("Pale Ale");
+		}
+	}
+
+	class BeerRepository
+	{
+		private string _connectionString = Stuff.GetYourConnectionString(); // return @"server=...";
+
+		public IList<SpStoredProcResult> GetBeersByTypeZ(string type)
+		{
+			var connection = new SqlConnection(_connectionString);
+
+			var parms = new SpStoredProcParms() { sp_owner = type };
+
+			IList<SpStoredProcResult> result = connection.Query<SpStoredProcResult>("GetBeerByType", parms);
+
+			return result;
 		}
 
-		class BeerRepository
+		public IList<Beer> GetBeersByType(string type)
 		{
-			private string _connectionString = Stuff.GetYourConnectionString(); // return @"server=...";
+			var parms = new GetBeersByTypeParams() { Type = type };
 
-			public IList<SpStoredProcResult> GetBeersByTypeZ(string type)
-			{
-				var connection = new SqlConnection(_connectionString);
+			var connection = new SqlConnection(_connectionString);
 
-				var parms = new SpStoredProcParms() { sp_owner = type };
+			IList<Beer> result = connection.Query<Beer>("GetBeerByType", parms);
 
-				IList<SpStoredProcResult> result = connection.Query<SpStoredProcResult>("GetBeerByType", parms);
-
-				return result;
-			}
-
-			public IList<Beer> GetBeersByType(string type)
-			{
-				var parms = new GetBeersByTypeParams() { Type = type };
-
-				var connection = new SqlConnection(_connectionString);
-
-				IList<Beer> result = connection.Query<Beer>("GetBeerByType", parms);
-
-				return result;
-			}
-
-			public void InsertBeer(Beer beer)
-			{
-				var connection = new SqlConnection(_connectionString);
-
-				var res = connection.Execute("[InsertBeer]", beer);
-			}
-
+			return result;
 		}
 
-		internal class GetBeersByTypeParams
+		public void InsertBeer(Beer beer)
 		{
-			internal string Type;
-		}
+			var connection = new SqlConnection(_connectionString);
 
-		public class Beer
-		{
-			public int ID { get; set; }
-			public string Type { get; set; }
-			public string Description { get; set; }
+			var res = connection.Execute("[InsertBeer]", beer);
 		}
 
 	}
-    ```
-1. Set your connection string in the DatabaseInfoRepo class
+
+	internal class GetBeersByTypeParams
+	{
+		internal string Type;
+	}
+
+	public class Beer
+	{
+		public int ID { get; set; }
+		public string Type { get; set; }
+		public string Description { get; set; }
+	}
+
+}
+```
+1. Set your connection string in the BeerRepository class
 1. That's it!  Set a breakpoint at the end of main and run the code
 
 Not sure how it all works?  The Connections, Execute, and Getting Results sections explain it all.
 
-Want to add the ability to save this data to a table?  Continue to [[Persist World]].
+Want to do this with even less code,  read [[https://github.com/kevinsea/wiki-test/wiki/Auto-Interface-Implementation]]
