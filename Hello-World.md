@@ -1,3 +1,5 @@
+**Based on feedback from @JakeTaylorPro, I'm going to redo this paste-and-run example to use a more user relevant example.  I'm thinking there is an existing Beer example I can steal from that might tie everything together a bit better.**
+
 Let's create a very simple example that puts all of the code together and works right out of the box.  We'll use a stored procedure that's in every MSSQL database since SQL 2008, [sp_stored_procedures](https://msdn.microsoft.com/en-us/library/ms190504.aspx).
 
 1. Create a Console Application project called 'Insight_HelloWorld' 
