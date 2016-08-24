@@ -1,0 +1,11 @@
+Internal notes about the refactor:
+
+On the documentation:
+- Is there inconsistent use of database, Database, connection and conn in the examples?  I think sometimes 'Database is used when based on the syntax its a connection.  Clean these up to make examples from different pages to play well together.  (I remember stumbling over this in the early days).
+- Remove the bottom of the page Prev/Next Nav?  E.g.
+
+    [[Auto-Open]] - BACK || NEXT- [[Querying for Objects]]
+
+Other stuff
+- Supporting Bug reports.  It would be great to have a sample database.  We could then ask people to submit code that reproduces issues with the sample MSSQL database...it wouldn't cover every issue, but it may be worth a try.
+- Repository interfaces.  I've avoided these in the past as I thought they kept you from putting any code in your repo - the lack of code forces legit repo code into the calling code. I'm now realizing these might work well for me as long as I don't use it for the actual repo - they feel better as a Adapter pattern that removes _most_ of the repo code.  I'd like to do a second [[Hello World]] implementation this way when I have a few mins.
