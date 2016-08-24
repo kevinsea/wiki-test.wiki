@@ -1,4 +1,4 @@
-Note this example never sets Beer.ID  **Jon what am I doing wrong?**
+Note this example never sets Beer.ID for new rocords. **Jon what am I doing wrong?**
 
 Let's create a very simple example that puts all of the code together and works right out of the box. 
 
