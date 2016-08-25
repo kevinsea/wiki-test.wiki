@@ -56,7 +56,7 @@ Let's create a very simple example that puts all of the code together and works 
 
 		class BeerRepository
 		{
-			private string _connectionString = Stuff.GetConnectionStr(); //return @"server=...";
+			private string _connectionString = Stuff.GetConnectionStr(); // @"server=...";
 
 			public IList<Beer> GetBeersByType(string type)
 			{
