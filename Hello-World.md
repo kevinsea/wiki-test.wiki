@@ -47,13 +47,10 @@ namespace Insight_HelloWorld
 		static void Main(string[] args)
 		{
 			var repo = new BeerRepository();
-
 			IList<Beer> ipas = repo.GetBeersByType("IPA");
 
 			var newBeer = new Beer() { Type = "Pale Ale", Description = "Test - " + DateTime.Now };
-
 			repo.InsertBeer(newBeer);
-
 			IList<Beer> paleAles = repo.GetBeersByType("Pale Ale");
 		}
 	}
@@ -62,32 +59,17 @@ namespace Insight_HelloWorld
 	{
 		private string _connectionString = Stuff.GetYourConnectionString(); // return @"server=...";
 
-		public IList<SpStoredProcResult> GetBeersByTypeZ(string type)
-		{
-			var connection = new SqlConnection(_connectionString);
-
-			var parms = new SpStoredProcParms() { sp_owner = type };
-
-			IList<SpStoredProcResult> result = connection.Query<SpStoredProcResult>("GetBeerByType", parms);
-
-			return result;
-		}
-
 		public IList<Beer> GetBeersByType(string type)
 		{
 			var parms = new GetBeersByTypeParams() { Type = type };
-
 			var connection = new SqlConnection(_connectionString);
-
 			IList<Beer> result = connection.Query<Beer>("GetBeerByType", parms);
-
 			return result;
 		}
 
 		public void InsertBeer(Beer beer)
 		{
 			var connection = new SqlConnection(_connectionString);
-
 			var res = connection.Execute("[InsertBeer]", beer);
 		}
 
