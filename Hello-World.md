@@ -75,10 +75,7 @@ namespace Insight_HelloWorld
 
 	}
 
-	internal class GetBeersByTypeParams
-	{
-		internal string Type;
-	}
+	internal class GetBeersByTypeParams { internal string Type; }
 
 	public class Beer
 	{
@@ -86,7 +83,6 @@ namespace Insight_HelloWorld
 		public string Type { get; set; }
 		public string Description { get; set; }
 	}
-
 }
 ```
 1. Set your connection string in the BeerRepository class
