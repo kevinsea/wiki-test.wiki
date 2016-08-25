@@ -49,7 +49,8 @@ namespace Insight_HelloWorld
 			var repo = new BeerRepository();
 			IList<Beer> ipas = repo.GetBeersByType("IPA");
 
-			var newBeer = new Beer() { Type = "Pale Ale", Description = "Test - " + DateTime.Now };
+			var newBeer = new Beer() { Type = "Pale Ale", Description = "Test" };
+
 			repo.InsertBeer(newBeer);
 			IList<Beer> paleAles = repo.GetBeersByType("Pale Ale");
 		}
@@ -57,7 +58,7 @@ namespace Insight_HelloWorld
 
 	class BeerRepository
 	{
-		private string _connectionString = Stuff.GetYourConnectionString(); // return @"server=...";
+		private string _connectionString = Stuff.GetConnectionStr(); //return @"server=...";
 
 		public IList<Beer> GetBeersByType(string type)
 		{
