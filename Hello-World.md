@@ -1,5 +1,3 @@
-Note this example never sets Beer.ID for new records. **Jon what am I doing wrong?**
-
 Let's create a very simple example that puts all of the code together and works right out of the box. 
 
 1. Create a table and some stored procedures and some test data:
@@ -56,7 +54,7 @@ Let's create a very simple example that puts all of the code together and works 
 
 		class BeerRepository
 		{
-			private string _connectionString = Stuff.GetConnectionStr(); // @"server=...";
+			private string _connectionString = Stuff.GetConnectionStr(); // @"server=.."
 
 			public IList<Beer> GetBeersByType(string type)
 			{
@@ -69,7 +67,7 @@ Let's create a very simple example that puts all of the code together and works 
 			public void InsertBeer(Beer beer)
 			{
 				var connection = new SqlConnection(_connectionString);
-				var res = connection.Execute("[InsertBeer]", beer);
+				var res = connection.Insert("[InsertBeer]", beer);
 			}
 		}
 
