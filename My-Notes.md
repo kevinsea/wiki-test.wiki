@@ -13,6 +13,24 @@ Other stuff
 
 RESULT:  The interface still seems too constraining, but way down at the bottom of Interface page Jon talks about Abstract Classes...these are great, and IMHO, should be promoted over interfaces.  When the default implementation does not do the job, its frictionless to roll your own for a single method of the repo.  My implementation for the Hello World repo is:
 
-    ```C#
+```C#
+	public abstract class AutoBeerRepository
+	{
+		// Implemented by insight, to set proc use:[Sql("Beer_Insert_p")]
+		public abstract void InsertBeer(Beer beer);
 
-    ```
+		// Implemented by insight, to set proc use: [Sql("Beer_LoadByType_p")]
+		public abstract IList<Beer> GetBeerByType(string type);
+
+		//Uncomment for access to the connection - insight will implement
+		//public abstract IDbConnection GetConnection();
+
+		public static AutoBeerRepository GetInstance(string connectionString)
+		{
+			var connection = new SqlConnection(connectionString);
+
+			AutoBeerRepository repo = connection.As<AutoBeerRepository>();
+			return repo;
+		}
+	}
+```
