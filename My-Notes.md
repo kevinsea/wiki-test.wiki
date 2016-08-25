@@ -10,3 +10,9 @@ On the documentation:
 Other stuff
 - Supporting Bug reports.  It would be great to have a sample database.  We could then ask people to submit code that reproduces issues with the sample MSSQL database...it wouldn't cover every issue, but it may be worth a try.
 - Repository interfaces.  I've avoided these in the past as I thought they kept you from putting any code in your repo - the lack of code forces legit repo code into the calling code. I'm now realizing these might work well for me as long as I don't use it for the actual repo - they feel better as a Adapter pattern that removes _most_ of the repo code.  I'd like to do a second [[Hello World]] implementation this way when I have a few mins.
+
+RESULT:  The interface still seems too constraining, but way down at the bottom of Interface page Jon talks about Abstract Classes...these are great, and IMHO, should be promoted over interfaces.  When the default implementation does not do the job, its frictionless to roll your own for a single method of the repo.  My implementation for the Hello World repo is:
+
+    ```C#
+
+    ```
